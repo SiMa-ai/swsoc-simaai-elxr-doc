@@ -30,3 +30,43 @@ Changed from upstream:
   device-mapper segment; the postfailure message no longer has the comma inside the
   quoted slot UUID.
 - Comments are reworded for PIB throughout configs/images.
+
+Vendored from swsoc-elxr (SiMa.ai's eLxr build repository), develop 9ca3cfa, for pib sbp
+(the package builder of the Palette SDK's Palette Image Builder, github.com/sima-neat/sdk):
+  pkgbuild/ (sbp, SiMa.ai Build Package; Apache-2.0) and configs/packages/: packages.yaml,
+  packages-frequent.yaml, packages-opensource.yaml, kernel/, smifb/, lttng-modules/ and
+  simaai-palette/{version,codename} (unchanged; they match RELEASE and CODENAME).
+sbp contains code from Wind River (Apache-2.0; Copyright (c) 2024-2025 Wind River Systems,
+Inc.): from pasha in utils.py, log.py and modules/base.py, and from rucksack
+(https://gitlab.com/elxr/tools/rucksack) in cli.py, build.py and log.py's setup_log.
+Changed from swsoc-elxr:
+- sbp:
+  - DAILY_MIRROR has no default: sbp import, --fetch-deps and a run that leaves the
+    opensource group unbuilt ask for it, and --fetch-deps stops before the build without it.
+  - Its own https downloads from DAILY_MIRROR verify the certificate (SBP_MIRROR_INSECURE=1
+    accepts one the system CA bundle lacks), and an unreachable mirror's error names the
+    cause.
+  - No licence-server default in the shell module; DEBEMAIL is the caller's when set, else
+    <user>@localhost; remote publishing (REPO_PUSH) keeps ssh/scp host-key checks.
+  - A package built from a deb_info block gets its Codename in the control file, a Homepage
+    line without a stray colon, and Installed-Size in KiB, not bytes.
+  - Comments no longer name licensed packages or internal issues, and say which code is
+    pasha's and rucksack's. The README describes this repository's packages and how to run
+    sbp outside pib sbp; the CLI help describes REPO_PUSH, REPO and DAILY_MIRROR.
+  - pyproject.toml requires Python 3.10 and lists PyYAML; debian/control build-depends on
+    pybuild-plugin-pyproject and depends on python3-yaml; LICENSE (Apache-2.0),
+    debian/copyright and the Wind River copyright lines are added.
+- configs/packages:
+  - Only the kernel, smifb and lttng-modules; there is no rare group. The group files'
+    comments describe this set, and packages-frequent.yaml carries U-Boot as a commented-out
+    entry until its config is published here.
+  - The kernel builds from https://github.com/SiMa-ai/simaai-linux.git, branch master,
+    pinned to af18d01, SiMa.ai's 3.0.0 commit, which that repository does not carry yet:
+    its history is squashed releases (see kernel/linux.yaml). The FIT key comes from the
+    environment (FIT_SIGN_KEYDIR and FIT_SIGN_KEYNAME, both or neither; there is no default
+    key name), and the FIT is unsigned without one.
+  - lttng-modules is pinned to v2.14.7, and its package ships a copyright file
+    (lttng-modules/copyright) and names SiMa.ai as its maintainer and lttng.org as its
+    homepage.
+  - smifb's debian/copyright gives the upstream notice (2023 SiliconMotion Inc.), and its
+    changelog names this directory as where its debian/ comes from.

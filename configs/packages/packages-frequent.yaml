@@ -1,0 +1,8 @@
+---
+# SiMa.ai packages rebuilt on every run. Part of the "frequent" group of packages.yaml.
+# This public set carries what pib sbp builds: the kernel and the smifb module.
+- ${package:kernel/linux.yaml,{platform:modalix}}
+# U-Boot, once configs/packages/u-boot/ is published here (uncomment then, not before:
+# sbp loads every listed config on every run and stops if one is missing):
+# - ${package:u-boot/u-boot.yaml}
+- ${package:smifb/smifb.yaml,{platform:modalix}}

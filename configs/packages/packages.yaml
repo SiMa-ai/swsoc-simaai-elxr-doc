@@ -1,0 +1,25 @@
+---
+name: elxr-packages
+description: "SiMa.ai's Modalix kernel and its out-of-tree kernel modules."
+architecture: arm64
+version: ${include:simaai-palette/version}
+schemaVersion: 1
+params:
+  version: ${version}
+
+stages:
+  install:
+  - name: "SiMa.ai custom package builder"
+    module: simaai.pacman
+    options:
+      codename: ${include:simaai-palette/codename}
+      # Package lists split by how often they change (paths are relative to
+      # this manifest):
+      #   frequent   - SiMa.ai packages rebuilt on every run
+      #   opensource - pinned third-party packages SiMa.ai does not modify
+      # "sbp package -g all" builds both groups and imports nothing; with
+      # -g frequent alone (the default), the opensource group is not built but
+      # imported from DAILY_MIRROR into the local repository.
+      groups:
+        frequent: packages-frequent.yaml
+        opensource: packages-opensource.yaml
