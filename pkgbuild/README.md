@@ -33,8 +33,9 @@ and package configs of the commit of this repository that the SDK pins; `PIB_PKG
 a checkout of this repository to use instead (needed while the pinned commit carries none).
 `pib package` builds the module packages from pinned sources and the kernel from the tip of the
 branch in its `sbp/sources.json` (`master` of SiMa.ai's simaai-linux) or the kernel you name,
-signs the kernel's FIT with the workspace's key (`pib keys fit`) and puts the packages in the
-workspace's `custom-debs/` for `pib build`.
+signs the kernel's FIT with the workspace's key (`pib keys fit`) when the source makes one
+(today's `master` makes none, so `pib build` refuses its image), and puts the packages in the
+workspace's `custom-debs/` for `pib sign-debs` and `pib build`.
 
 ## Usage
 
@@ -196,7 +197,8 @@ set both or neither (see `configs/packages/kernel/linux.yaml`).
 
 ## Running sbp from this repository
 
-`pib package` sets all of this up in its container. To run sbp yourself, on an eLxr or Debian
+`pib package` sets all of this up in its container, except arm64 emulation on an amd64 host,
+which `pib doctor` registers once per host boot. To run sbp yourself, on an eLxr or Debian
 host or container, you need:
 
 - **Where to run it:** the repository root, since the default manifest path is relative to it.
@@ -205,8 +207,9 @@ host or container, you need:
   `apt-get install python3-click python3-omegaconf python3-rich python3-yaml python3-graphviz python3-apt`.
   To install it with pip instead: eLxr and Debian 12 or later mark the system Python as
   externally managed, so use a virtual environment that also sees the system's `python3-apt`
-  (sbp imports it, and pip cannot install it):
-  `python3 -m venv --system-site-packages .venv && .venv/bin/pip install ./pkgbuild`, then run
+  (sbp imports it, and pip cannot install it). That needs `python3-venv`:
+  `apt-get install python3-venv python3-apt`, then
+  `python3 -m venv --system-site-packages .venv && .venv/bin/pip install ./pkgbuild`, and run
   `.venv/bin/sbp`.
 - **Privileges:** root, or passwordless `sudo` for `apt-get` and `reprepro` (sbp runs `sudo -n`).
 - **The apt source sbp rewrites:** `/etc/apt/sources.list.d/simaai.list`, writable by the build
@@ -236,10 +239,12 @@ host or container, you need:
   `commit-id`), or use the Palette SDK's `pib package`, which takes `--kernel-url`,
   `--kernel-ref` or `PIB_KERNEL_SRC`.
 
-Then build with `sbp package -g all`.
+Then build with `sbp package -g all` (`.venv/bin/sbp`, or in place
+`PYTHONPATH=pkgbuild python3 -m sbp.cli package -g all`).
 
-`pip install ./pkgbuild` leaves `pkgbuild/build/` and `pkgbuild/sbp.egg-info/` behind, and sbp
-writes `sbp.log` into the directory it runs in; this repository's `.gitignore` covers them.
+`pip install ./pkgbuild` leaves `pkgbuild/build/` and `pkgbuild/sbp.egg-info/` behind, the
+virtual environment is `.venv/`, and sbp writes `sbp.log` into the directory it runs in; this
+repository's `.gitignore` covers them.
 
 The distribution is named `sbp`, like an unrelated project on PyPI (Swift Navigation's libsbp),
 which also installs a top-level `sbp` package: never run `pip install -U sbp` over this one.

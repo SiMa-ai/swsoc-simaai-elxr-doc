@@ -29,8 +29,9 @@ options:
   - libdw-dev
   - libelf-dev
   - openssl
-  # modalix boots a kernel FIT via `bootm`; the deb build (mkimage + dtc) ships
-  # it as /boot/fitImage.
+  # modalix boots a kernel FIT via `bootm`; with a source that has the FIT step
+  # (SiMa.ai's 3.0, not today's master) the deb build (mkimage + dtc) ships it as
+  # /boot/fitImage.
   - u-boot-tools
   - device-tree-compiler
   config: defconfig
