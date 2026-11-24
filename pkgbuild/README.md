@@ -16,7 +16,7 @@ out-of-tree kernel modules that SiMa.ai's palette images carry:
 
 | Package | Group | Source |
 |---------|-------|--------|
-| `linux-modalix` (`linux-image-6.18.3-modalix`, `linux-headers-6.18.3-modalix`, `linux-libc-dev`) | `frequent` | SiMa.ai's simaai-linux at the 3.0.0 commit (see `configs/packages/kernel/linux.yaml`) |
+| `linux-modalix` (`linux-image-6.18.3-modalix`, `linux-headers-6.18.3-modalix`, `linux-libc-dev`) | `frequent` | [SiMa-ai/simaai-linux](https://github.com/SiMa-ai/simaai-linux) at the tip of `master`, no commit pinned: today the 2.1.3 release, without the FIT step (see `configs/packages/kernel/linux.yaml`) |
 | `smifb-modalix` | `frequent` | [teddywlq/smifb4.0](https://github.com/teddywlq/smifb4.0) v4.6.0 |
 | `lttng-modules-modalix` | `opensource` | [lttng-modules](https://git.lttng.org/lttng-modules.git) v2.14.7 |
 
@@ -24,11 +24,17 @@ There is no `rare` group. Build them with `sbp package -g all`, which imports no
 selects `frequent` without `opensource`, as the default does, imports `lttng-modules-modalix`
 from `DAILY_MIRROR` instead, which must then be set.
 
-The supported way to build these packages is `pib sbp` in the Palette SDK's Palette Image Builder
-([sima-neat/sdk](https://github.com/sima-neat/sdk), `palette-image-builder/`). Its `pib-sbp`
-container provides everything that [Running sbp from this repository](#running-sbp-from-this-repository)
-lists, pins the release sources, signs the kernel FIT with the workspace's key and hands the
-packages to an image build.
+The supported way to build these packages is `pib package` in the Palette SDK's Palette Image
+Builder ([sima-neat/sdk](https://github.com/sima-neat/sdk), `palette-image-builder/`; its README's
+"Building the kernel" section and `pib package --help` give the steps and options). Every `pib`
+command runs in the PIB image, which provides everything that
+[Running sbp from this repository](#running-sbp-from-this-repository) lists and carries the sbp
+and package configs of the commit of this repository that the SDK pins; `PIB_PKGBUILD_SRC` names
+a checkout of this repository to use instead (needed while the pinned commit carries none).
+`pib package` builds the module packages from pinned sources and the kernel from the tip of the
+branch in its `sbp/sources.json` (`master` of SiMa.ai's simaai-linux) or the kernel you name,
+signs the kernel's FIT with the workspace's key (`pib keys fit`) and puts the packages in the
+workspace's `custom-debs/` for `pib build`.
 
 ## Usage
 
@@ -184,17 +190,24 @@ Read by the build and package tasks:
 | `DEBEMAIL`, `DEBFULLNAME` | Who `dch` writes into the changelog of a package built from its own `debian/` folder. | `DEBEMAIL`: `<USER>@localhost` |
 | `USER` | SSH user for a remote `REPO_PUSH`. | `anonymous` |
 
-The kernel config also reads `FIT_SIGN_KEYDIR` and `FIT_SIGN_KEYNAME`, which sign its FIT image:
+The kernel config also reads `FIT_SIGN_KEYDIR` and `FIT_SIGN_KEYNAME`, which sign its FIT image
+when the kernel source makes one (SiMa.ai's 3.0 kernel does; `master` on GitHub does not yet):
 set both or neither (see `configs/packages/kernel/linux.yaml`).
 
 ## Running sbp from this repository
 
-`pib sbp` sets all of this up in its container. To run sbp yourself, on an eLxr or Debian host or
-container, you need:
+`pib package` sets all of this up in its container. To run sbp yourself, on an eLxr or Debian
+host or container, you need:
 
 - **Where to run it:** the repository root, since the default manifest path is relative to it.
-  Install sbp with `pip install ./pkgbuild`, or run it in place with
-  `PYTHONPATH=pkgbuild python3 -m sbp.cli package …`.
+  Run sbp in place with `PYTHONPATH=pkgbuild python3 -m sbp.cli package …`, with its Python
+  dependencies from apt:
+  `apt-get install python3-click python3-omegaconf python3-rich python3-yaml python3-graphviz python3-apt`.
+  To install it with pip instead: eLxr and Debian 12 or later mark the system Python as
+  externally managed, so use a virtual environment that also sees the system's `python3-apt`
+  (sbp imports it, and pip cannot install it):
+  `python3 -m venv --system-site-packages .venv && .venv/bin/pip install ./pkgbuild`, then run
+  `.venv/bin/sbp`.
 - **Privileges:** root, or passwordless `sudo` for `apt-get` and `reprepro` (sbp runs `sudo -n`).
 - **The apt source sbp rewrites:** `/etc/apt/sources.list.d/simaai.list`, writable by the build
   user, with one line ending in `#simaai repo`, for example
@@ -206,13 +219,22 @@ container, you need:
   `/usr/share/keyrings/custom-repo.gpg`; and an http server that publishes it at
   `http://localhost/deb/`, so that `apt-get update` can read it.
 - **arm64 packages on an amd64 host:** `dpkg --add-architecture arm64`, an apt source for arm64,
-  and the cross toolchain (`gcc-aarch64-linux-gnu`, `g++-aarch64-linux-gnu`).
+  the cross toolchain (`gcc-aarch64-linux-gnu`, `g++-aarch64-linux-gnu`), and for `smifb` and
+  `lttng-modules` a host that runs arm64 programs: the kernel's headers package carries arm64
+  build tools (`scripts/basic/fixdep`, `scripts/mod/modpost`), so install `libc6:arm64` and
+  register qemu-user for arm64 with binfmt_misc.
 - **Tools pip does not install:** `python3-apt` (the apt bindings are intentionally not a pip
   dependency), `git`, `dpkg-dev`, `devscripts`, `debhelper`, `fakeroot`, `reprepro`, `rsync`,
   `wget`, `graphviz`, and `ccache` unless you pass `--no-ccache`.
-- **The kernel source:** the pinned 3.0.0 commit is in SiMa.ai's own simaai-linux history, which
-  github.com/SiMa-ai/simaai-linux does not carry yet. Point git at a mirror of SiMa.ai's
-  repository with `git config --global url.<mirror>.insteadOf https://github.com/SiMa-ai/simaai-linux.git`.
+- **The kernel source:** `configs/packages/kernel/linux.yaml` builds the tip of `master` of
+  github.com/SiMa-ai/simaai-linux, SiMa.ai's public repository of squashed releases. Today that
+  is the 2.1.3 release, whose kernel package carries no FIT: `FIT_SIGN_KEYDIR` and
+  `FIT_SIGN_KEYNAME` then sign nothing, and the Palette SDK's `pib build` refuses the image
+  ("the image lacks /boot/fitImage") until SiMa.ai publishes the 3.0 kernel there. sbp takes
+  the tip when it first fetches the source and keeps that checkout until `-t clean+` or
+  `-t rebuildupdated`. For another kernel, change its `url` and `branch` (or add a
+  `commit-id`), or use the Palette SDK's `pib package`, which takes `--kernel-url`,
+  `--kernel-ref` or `PIB_KERNEL_SRC`.
 
 Then build with `sbp package -g all`.
 

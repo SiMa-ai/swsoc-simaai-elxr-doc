@@ -18,8 +18,8 @@ SiMa.ai SDK manual:
 | `pib/` | The `pib` Python package and its `pyproject.toml` |
 | `host/pib` | Host shim: runs the container with the current directory as the workspace |
 | `configs/images/` | Image configs for each flavor (`image-{minimal,palette,securepalette}-modalix.yaml`), with the stage list, params, hooks, overlay and SWU files they use |
-| `configs/packages/` | Package configs for sbp: the Modalix kernel and its out-of-tree modules (`smifb`, `lttng-modules`), which `pib sbp` builds in the Palette SDK's Palette Image Builder ([sima-neat/sdk](https://github.com/sima-neat/sdk), `palette-image-builder/`); this repository's `pib` has no `sbp` command |
-| `pkgbuild/` | sbp (SiMa.ai Build Package), the Debian package builder those configs drive (Apache-2.0, `pkgbuild/LICENSE`) |
+| `configs/packages/` | Package configs for sbp: the Modalix kernel and its out-of-tree modules (`smifb`, `lttng-modules`), which `pib package` builds in the Palette SDK's Palette Image Builder ([sima-neat/sdk](https://github.com/sima-neat/sdk), `palette-image-builder/`); this repository's `pib` has no `package` command |
+| `pkgbuild/` | sbp (SiMa.ai Build Package), the Debian package builder those configs drive (Apache-2.0, `pkgbuild/LICENSE`; usage in [`pkgbuild/README.md`](pkgbuild/README.md)) |
 | `scripts/` | The two build helper scripts the stages call |
 | `UPSTREAM` | What the configs and sbp were taken from (the SiMa.ai `<release>` image configs, the eLxr config tool commit, and the swsoc-elxr commit of `pkgbuild/` and `configs/packages/`, with the Wind River attribution) and how they differ |
 | `sdk-manual.rst`, `images/`, `Dockerfile.modalix` | The SiMa.ai SDK manual, its figures, and the SDK container it describes (not part of PIB) |

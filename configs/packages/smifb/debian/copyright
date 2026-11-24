@@ -1,14 +1,54 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: smifb4.0
 Source: https://github.com/teddywlq/smifb4.0
+Comment:
+ Built by sbp from upstream tag v4.6.0 (commit
+ 3a2a5616157a22895a55a1c4cf0474a431e6fa58) with
+ smifb/0001-fix-build-error-with-6.18.patch applied. The package installs only
+ the compiled module, smifb.ko, and this file.
+ .
+ Upstream's LICENSE is the GNU General Public License version 2, with no "or
+ later" statement, and smifb.ko declares MODULE_LICENSE("GPL"). Files that
+ carry no licence notice of their own are listed under that LICENSE.
 
 Files: *
-Copyright: 2023 SiliconMotion Inc.
+Copyright: Silicon Motion, Inc.
+License: GPL-2.0
+Comment:
+ ddk750/, ddk768/, the Makefiles and the ddk770/ files that carry no notice of
+ their own have no copyright or licence notice. Kconfig says GPL-2.0-only.
+
+Files: hw750.c hw750.h hw768.c hw768.h hw770.c hw770.h hw_com.h
+ smi_dbg.h smi_debugfs.c smi_debugfs.h smi_drv.c smi_drv.h smi_main.c
+ smi_mode.c smi_plane.c smi_snd.c smi_snd.h
+Copyright: 2023, SiliconMotion Inc.
 License: GPL-2.0+
+
+Files: ddk770/*
+Copyright: 2007-2009, 2014, 2024 Silicon Motion, Inc. (SMI)
+License: GPL-2.0
+Comment:
+ These files state no licence of their own, and 29 of them say "All rights
+ are reserved. Reproduction or in part is prohibited without the written
+ consent of the copyright owner." They are compiled into smifb.ko and
+ published in upstream's repository under its LICENSE.
 
 Files: debian/*
 Copyright: 2026 SiMa.ai Technologies, Inc.
 License: GPL-2.0+
+
+License: GPL-2.0
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License version 2 as
+ published by the Free Software Foundation.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 2 can be found in "/usr/share/common-licenses/GPL-2".
 
 License: GPL-2.0+
  This program is free software; you can redistribute it and/or modify

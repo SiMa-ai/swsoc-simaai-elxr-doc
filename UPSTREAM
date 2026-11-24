@@ -31,8 +31,9 @@ Changed from upstream:
   quoted slot UUID.
 - Comments are reworded for PIB throughout configs/images.
 
-Vendored from swsoc-elxr (SiMa.ai's eLxr build repository), develop 9ca3cfa, for pib sbp
-(the package builder of the Palette SDK's Palette Image Builder, github.com/sima-neat/sdk):
+Vendored from swsoc-elxr (SiMa.ai's eLxr build repository, which is not public), develop
+9ca3cfa, for pib package (the Palette SDK's Palette Image Builder command that builds the
+kernel and its module packages, github.com/sima-neat/sdk):
   pkgbuild/ (sbp, SiMa.ai Build Package; Apache-2.0) and configs/packages/: packages.yaml,
   packages-frequent.yaml, packages-opensource.yaml, kernel/, smifb/, lttng-modules/ and
   simaai-palette/{version,codename} (unchanged; they match RELEASE and CODENAME).
@@ -52,7 +53,7 @@ Changed from swsoc-elxr:
     line without a stray colon, and Installed-Size in KiB, not bytes.
   - Comments no longer name licensed packages or internal issues, and say which code is
     pasha's and rucksack's. The README describes this repository's packages and how to run
-    sbp outside pib sbp; the CLI help describes REPO_PUSH, REPO and DAILY_MIRROR.
+    sbp outside pib package; the CLI help describes REPO_PUSH, REPO and DAILY_MIRROR.
   - pyproject.toml requires Python 3.10 and lists PyYAML; debian/control build-depends on
     pybuild-plugin-pyproject and depends on python3-yaml; LICENSE (Apache-2.0),
     debian/copyright and the Wind River copyright lines are added.
@@ -60,13 +61,16 @@ Changed from swsoc-elxr:
   - Only the kernel, smifb and lttng-modules; there is no rare group. The group files'
     comments describe this set, and packages-frequent.yaml carries U-Boot as a commented-out
     entry until its config is published here.
-  - The kernel builds from https://github.com/SiMa-ai/simaai-linux.git, branch master,
-    pinned to af18d01, SiMa.ai's 3.0.0 commit, which that repository does not carry yet:
-    its history is squashed releases (see kernel/linux.yaml). The FIT key comes from the
-    environment (FIT_SIGN_KEYDIR and FIT_SIGN_KEYNAME, both or neither; there is no default
-    key name), and the FIT is unsigned without one.
+  - The kernel builds from https://github.com/SiMa-ai/simaai-linux.git at the tip of
+    master, with no commit pinned; that repository's history is squashed releases, and its
+    master is the 2.1.3 release, without the FIT step (see kernel/linux.yaml). pib package
+    builds the tip of the branch in its sbp/sources.json, or the kernel source its user
+    names. The FIT key comes from the environment (FIT_SIGN_KEYDIR and FIT_SIGN_KEYNAME,
+    both or neither; there is no default key name), and the FIT is unsigned without one.
   - lttng-modules is pinned to v2.14.7, and its package ships a copyright file
     (lttng-modules/copyright) and names SiMa.ai as its maintainer and lttng.org as its
     homepage.
-  - smifb's debian/copyright gives the upstream notice (2023 SiliconMotion Inc.), and its
-    changelog names this directory as where its debian/ comes from.
+  - smifb's debian/copyright records upstream's notices file by file: GPL-2.0 from its
+    LICENSE for files without a notice, GPL-2.0+ for the 17 files that say so (2023
+    SiliconMotion Inc.), and the Silicon Motion notices of the ddk770/ files; its changelog
+    names this directory as where its debian/ comes from.

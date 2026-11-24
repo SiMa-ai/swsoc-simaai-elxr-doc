@@ -8,7 +8,8 @@
 !dist/elxr-config-1.1.0-elxr14.tar.gz
 !pib/
 !configs/
-# sbp's package configs: pib sbp (Palette SDK) reads them, this image does not
+# sbp's package configs: pib package (Palette SDK) reads them, this image does not
+# (pkgbuild/, sbp itself, stays out through the '*' above)
 configs/packages/
 !scripts/
 pib/build/
