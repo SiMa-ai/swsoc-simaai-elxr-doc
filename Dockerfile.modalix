@@ -1,6 +1,6 @@
-# Generated Dockerfile for modalix Build:release[2.1.0]
+# SiMa.ai eLxr SDK container for Modalix, release 3.0.0 (agate)
 
-FROM debian:bookworm
+FROM elxrlinux/elxr:bianca-26.04.02@sha256:922b153fccfe20337d71586dc9a6823cbe4cf0769ecec431279c662029814058
 
 # List of additional packages that are to be deployed in SDK sysroot
 ARG SDK_PKG_LIST
@@ -15,17 +15,10 @@ RUN dpkg --add-architecture arc
 RUN dpkg --add-architecture armhf
 RUN apt-get clean && \
     apt-get update --allow-releaseinfo-change && \
-    apt-get install -y wget pip
-RUN wget -qO - https://mirror.elxr.dev/elxr/public.gpg | gpg --dearmor -o /etc/apt/trusted.gpg.d/elxr.gpg
-RUN wget -qO - https://packages.fluentbit.io/fluentbit.key | gpg --dearmor > /etc/apt/trusted.gpg.d/fluentbit.gpg
-RUN wget --no-check-certificate -O - https://repo.sima.ai/elxr/deb/simaai.gpg | gpg --dearmor > /etc/apt/trusted.gpg.d/simaai.gpg
-RUN chmod 644 /etc/apt/trusted.gpg.d/elxr.gpg
-RUN chmod 644 /etc/apt/trusted.gpg.d/fluentbit.gpg
-
-RUN echo "deb [signed-by=/etc/apt/trusted.gpg.d/elxr.gpg] https://mirror.elxr.dev/elxr aria main" > /etc/apt/sources.list.d/elxr.list
-RUN echo "deb [signed-by=/etc/apt/trusted.gpg.d/fluentbit.gpg] https://packages.fluentbit.io/debian/bookworm bookworm main" >> /etc/apt/sources.list.d/elxr.list
-RUN echo "deb [trusted=yes] https://repo.sima.ai/elxr/deb/release bookworm non-free  #simaai repo" >> /etc/apt/sources.list.d/elxr.list
-
+    apt-get install -y wget pip gnupg ca-certificates
+RUN wget -O - https://repo.sima.ai/elxr/deb/simaai.gpg | gpg --dearmor > /etc/apt/trusted.gpg.d/simaai.gpg
+RUN chmod 644 /etc/apt/trusted.gpg.d/simaai.gpg
+RUN echo "deb [signed-by=/etc/apt/trusted.gpg.d/simaai.gpg] https://repo.sima.ai/elxr/deb/release agate non-free  #simaai repo" > /etc/apt/sources.list.d/elxr.list
 RUN apt-get update --allow-releaseinfo-change && \
     apt-get install -y --no-install-recommends \
 	python3-apt-ostree \
@@ -49,10 +42,11 @@ RUN apt-get update --allow-releaseinfo-change && \
 	libssl-dev \
 	libgnutls28-dev \
 	openssh-client \
-	simaai-sdk-tools
+	simaai-sdk-tools \
+	u-boot-tools
 
 RUN echo "Package: *" > /etc/apt/preferences.d/stable.pref
-RUN echo "Pin: origin \"repo.sima.ai/elxr\"" >> /etc/apt/preferences.d/stable.pref
+RUN echo "Pin: origin \"repo.sima.ai\"" >> /etc/apt/preferences.d/stable.pref
 RUN echo "Pin-Priority: 999" >> /etc/apt/preferences.d/stable.pref
 
 RUN export RUSTUP_HOME=/opt/toolchain/rust && export CARGO_HOME=/opt/toolchain/rust && \
@@ -70,7 +64,7 @@ RUN if uname -a | grep -q '#[0-9]*-Ubuntu'; then \
 RUN if [ "x86_64" = "x86_64" ]; then apt update --allow-releaseinfo-change && apt install \
     arch-test -y; fi
 
-RUN python3 /opt/bin/simaai_setup_sdk.py modalix 2.1.0 \
+RUN python3 /opt/bin/simaai_setup_sdk.py modalix 3.0.0 \
 	 \
 	"${SDK_PKG_LIST}"
 
