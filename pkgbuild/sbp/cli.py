@@ -104,11 +104,11 @@ def packages_option(f):
         "--packages",
         help=(
             "Comma-separated list of packages to build (no spaces). Each entry is a "
-            "substring of a package name, so 'mlart' selects "
-            "simaai-mlart-davinci,simaai-mlart-modalix. If omitted, all packages are "
-            "built. Not-yet-built dependencies are added automatically and built "
-            "first, in topological order. Append '+' to also build every package that "
-            "(directly or indirectly) depends on it, e.g. 'simaai-gst-plugins+'."
+            "substring of a package name, so 'lttng' selects lttng-modules-modalix; "
+            "only packages of the selected groups (-g) match. If omitted, every "
+            "package of those groups is built. Not-yet-built dependencies are added "
+            "automatically and built first, in topological order. Append '+' to also "
+            "build every package that (directly or indirectly) depends on it."
         ),
         nargs=1,
         default="",
@@ -355,21 +355,18 @@ nothing is imported from the mirror and no task runs.
 
 \b
 Examples:
-  sbp package -p simaai-common                       build one package (+ its deps)
-  sbp package -p mlart                               substring match (all mlart pkgs)
-  sbp package -p simaai-common,simaai-mlart          build several packages
-  sbp package -p simaai-gst-plugins+                 build it and everything depending on it
-  sbp package -t pull,build+ -p mlart+               pull, then force build onward
-  sbp package -t build+ -p mlart --dry-run           list the tasks that would run
-  sbp package -t rebuildupdated --dry-run            list what a rebuild would touch
-  sbp package -t rebuilddeviated -g all              rebuild every drifted package
-  sbp package -p simaai-common -l                    also keep local .deb copies
-  sbp package                                        build frequent; import rare+opensource from the daily mirror
   sbp package -g all                                 build every package in the manifest, import nothing
-  sbp package -g frequent,rare                       build frequent+rare; import opensource from the daily mirror
-  sbp package -g rare                                build only the rare group (no import)
-  sbp import                                         only import rare+opensource into the local repo
-  sbp --workspace /path/to/ws package -p simaai-common
+  sbp package -g all -p linux                        the kernel ('linux' matches linux-modalix)
+  sbp package -g all -p smifb,lttng -t clean+        the kernel-module packages, from scratch (a kernel
+                                                     this workspace has not built is built first)
+  sbp package -g all -p linux -t build+              re-run the kernel from the build task onwards
+  sbp package -g all -p lttng --dry-run              list the packages and tasks that would run
+  sbp package -g all -p smifb -l                     also keep .deb copies in the workspace's debs/
+  sbp package -g all -t rebuildupdated --dry-run     list what a rebuild would touch
+  sbp package -g all -t rebuildupdated               rebuild what fell behind its branch, and the
+                                                     packages that depend on it
+  sbp list                                           show each package's group and build state
+  sbp --workspace /path/to/ws package -g all -p linux
 
 \b
 Relevant environment variables:

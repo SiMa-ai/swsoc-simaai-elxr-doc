@@ -14,13 +14,20 @@ License: Apache-2.0
 Comment: Partly from Wind River's pasha (pasha/utils.py, pasha/log.py); log.py's
  setup_log follows rucksack's logging set-up.
 
-Files: sbp/cli.py sbp/build.py
+Files: sbp/cli.py
+Copyright: 2024 Wind River Systems, Inc.
+           2026 SiMa.ai Technologies, Inc.
+License: Apache-2.0
+Comment: Partly from Wind River's rucksack (https://gitlab.com/elxr/tools/rucksack:
+ rucksack/cmd/build.py, rucksack/cmd/options.py and rucksack/cmd/__init__.py),
+ some of it by way of SiMa.ai's rucksack patch (package.py, packageoptions.py).
+
+Files: sbp/build.py
 Copyright: 2024-2025 Wind River Systems, Inc.
            2026 SiMa.ai Technologies, Inc.
 License: Apache-2.0
 Comment: Partly from Wind River's rucksack (https://gitlab.com/elxr/tools/rucksack:
- rucksack/cmd/build.py, rucksack/cmd/options.py, rucksack/cmd/__init__.py and
- rucksack/build.py), by way of SiMa.ai's rucksack patch.
+ rucksack/build.py).
 
 Files: sbp/modules/base.py
 Copyright: 2024 Wind River Systems, Inc.

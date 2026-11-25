@@ -1,9 +1,11 @@
 ---
-# SiMa.ai packages rebuilt on every run. Part of the "frequent" group of packages.yaml.
-# This public set: the kernel and the smifb module. pib package (Palette SDK) builds them
-# and lttng-modules (packages-opensource.yaml): it always passes -g all.
+# The "frequent" group of packages.yaml, its only group: what sbp package builds by default.
+# This public set: the kernel and its out-of-tree modules smifb and lttng-modules, which
+# build against the kernel's headers. pib package (Palette SDK) builds them with -g all,
+# which selects the same packages here.
 - ${package:kernel/linux.yaml,{platform:modalix}}
 # U-Boot, once configs/packages/u-boot/ is published here (uncomment then, not before:
 # sbp loads every listed config on every run and stops if one is missing):
 # - ${package:u-boot/u-boot.yaml}
 - ${package:smifb/smifb.yaml,{platform:modalix}}
+- ${package:lttng-modules/lttng-modules.yaml,{platform:modalix}}

@@ -35,15 +35,16 @@ Vendored from swsoc-elxr (SiMa.ai's eLxr build repository, which is not public),
 9ca3cfa, for pib package (the Palette SDK's Palette Image Builder command that builds the
 kernel and its module packages, github.com/sima-neat/sdk):
   pkgbuild/ (sbp, SiMa.ai Build Package; Apache-2.0) and configs/packages/: packages.yaml,
-  packages-frequent.yaml, packages-opensource.yaml, kernel/, smifb/, lttng-modules/ and
+  packages-frequent.yaml, kernel/, smifb/, lttng-modules/ and
   simaai-palette/{version,codename} (unchanged; they match RELEASE and CODENAME).
 sbp contains code from Wind River (Apache-2.0; Copyright (c) 2024-2025 Wind River Systems,
 Inc.): from pasha in utils.py, log.py and modules/base.py, and from rucksack
 (https://gitlab.com/elxr/tools/rucksack) in cli.py, build.py and log.py's setup_log.
 Changed from swsoc-elxr:
 - sbp:
-  - DAILY_MIRROR has no default: sbp import, --fetch-deps and a run that leaves the
-    opensource group unbuilt ask for it, and --fetch-deps stops before the build without it.
+  - DAILY_MIRROR has no default: sbp import, --fetch-deps and a run that builds frequent
+    without a rare or opensource group of its manifest (this one has none) ask for it, and
+    --fetch-deps stops before the build without it.
   - Its own https downloads from DAILY_MIRROR verify the certificate (SBP_MIRROR_INSECURE=1
     accepts one the system CA bundle lacks), and an unreachable mirror's error names the
     cause.
@@ -53,14 +54,18 @@ Changed from swsoc-elxr:
     line without a stray colon, and Installed-Size in KiB, not bytes.
   - Comments no longer name licensed packages or internal issues, and say which code is
     pasha's and rucksack's. The README describes this repository's packages and how to run
-    sbp outside pib package; the CLI help describes REPO_PUSH, REPO and DAILY_MIRROR.
+    sbp outside pib package; the CLI help describes REPO_PUSH, REPO and DAILY_MIRROR. Its
+    examples and -p help use this repository's packages, and the -p help says that only
+    packages of the selected groups match.
   - pyproject.toml requires Python 3.10 and lists PyYAML; debian/control build-depends on
     pybuild-plugin-pyproject and depends on python3-yaml; LICENSE (Apache-2.0),
     debian/copyright and the Wind River copyright lines are added.
 - configs/packages:
-  - Only the kernel, smifb and lttng-modules; there is no rare group. The group files'
-    comments describe this set, and packages-frequent.yaml carries U-Boot as a commented-out
-    entry until its config is published here.
+  - Only the kernel, smifb and lttng-modules, all in the frequent group: there is no rare
+    or opensource group (swsoc-elxr has lttng-modules in opensource), so sbp package builds
+    all three without DAILY_MIRROR. packages.yaml's description and the comments of
+    packages.yaml and packages-frequent.yaml describe this set, and packages-frequent.yaml
+    carries U-Boot as a commented-out entry until its config is published here.
   - The kernel builds from https://github.com/SiMa-ai/simaai-linux.git at the tip of
     master, with no commit pinned; that repository's history is squashed releases, and its
     master is the 2.1.3 release, without the FIT step (see kernel/linux.yaml). pib package

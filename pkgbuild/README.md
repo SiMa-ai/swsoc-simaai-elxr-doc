@@ -18,11 +18,11 @@ out-of-tree kernel modules that SiMa.ai's palette images carry:
 |---------|-------|--------|
 | `linux-modalix` (`linux-image-6.18.3-modalix`, `linux-headers-6.18.3-modalix`, `linux-libc-dev`) | `frequent` | [SiMa-ai/simaai-linux](https://github.com/SiMa-ai/simaai-linux) at the tip of `master`, no commit pinned: today the 2.1.3 release, without the FIT step (see `configs/packages/kernel/linux.yaml`) |
 | `smifb-modalix` | `frequent` | [teddywlq/smifb4.0](https://github.com/teddywlq/smifb4.0) v4.6.0 |
-| `lttng-modules-modalix` | `opensource` | [lttng-modules](https://git.lttng.org/lttng-modules.git) v2.14.7 |
+| `lttng-modules-modalix` | `frequent` | [lttng-modules](https://git.lttng.org/lttng-modules.git) v2.14.7 |
 
-There is no `rare` group. Build them with `sbp package -g all`, which imports nothing. A run that
-selects `frequent` without `opensource`, as the default does, imports `lttng-modules-modalix`
-from `DAILY_MIRROR` instead, which must then be set.
+All three are in the `frequent` group, the manifest's only one, so `sbp package` builds them
+with or without `-g all` and imports nothing (`--fetch-deps` aside); the examples below pass
+`-g all`, as `pib package` does.
 
 The supported way to build these packages is `pib package` in the Palette SDK's Palette Image
 Builder ([sima-neat/sdk](https://github.com/sima-neat/sdk), `palette-image-builder/`; its README's
@@ -56,7 +56,7 @@ sbp package -g all -p <package_name> [-t <task_name>]
 | `-c, --config PATH` | Path to the package manifest. | `configs/packages/packages.yaml` |
 | `-p, --packages TEXT` | Comma-separated packages to build (no spaces). Each entry is a **substring** of a package name (`lttng` → `lttng-modules-modalix`). Missing dependencies are added automatically. Suffix a name with `+` to also build everything that depends on it. | _(all)_ |
 | `-t, --tasks TEXT` | Comma-separated tasks to force-run (`fetch`, `patch`, `deps`, `configure`, `build`, `install`, `package`, plus the on-demand tasks `printtasks`, `clean`, `buildclean`, `pull`, `rebuilddeviated`, `rebuildupdated`). Suffix with `+` to force that task **and** every subsequent build task (`configure+` ≡ `configure,build,install,package`). | _(normal build)_ |
-| `-g, --group TEXT` | Comma-separated package groups to build (no spaces): `frequent` (SiMa.ai packages rebuilt on every run), `rare` (SiMa.ai packages that change rarely), `opensource` (pinned third-party packages), or `all`. A manifest defines each group in its own file; this repository's has `packages-frequent.yaml` and `packages-opensource.yaml`. When `frequent` is selected without `rare`/`opensource` (the default), the unselected groups are **not built**: their `.deb`s are imported from `DAILY_MIRROR` into the local repository, so the package and image builds still find every package. A run without `frequent` (e.g. `-g opensource`) imports nothing, and `-g all` builds everything and imports nothing. | `frequent` |
+| `-g, --group TEXT` | Comma-separated package groups to build (no spaces): `frequent` (SiMa.ai packages rebuilt on every run), `rare` (SiMa.ai packages that change rarely), `opensource` (pinned third-party packages), or `all`. A manifest defines each group in its own file; this repository's has only `packages-frequent.yaml`, so here the default and `-g all` select the same packages, and `-g rare` or `-g opensource` selects none. When `frequent` is selected without `rare`/`opensource` (the default), a manifest's unselected groups are **not built**: their `.deb`s are imported from `DAILY_MIRROR` into the local repository, so the package and image builds still find every package. A run without `frequent` imports nothing, and `-g all` builds everything and imports nothing. | `frequent` |
 | `-l, --localdebs` | Also store the generated `.deb` files in the `debs/` folder of the workspace (handy for deploying a `.deb` straight to a board). | off |
 | `--debug` | Enable verbose (DEBUG-level) logging. | off |
 | `--fetch-deps` | Fetch dependencies from the daily mirror instead of building them from sources; needs `DAILY_MIRROR`. | off |
@@ -86,10 +86,6 @@ sbp package -g all -p lttng --dry-run
 
 # What the default build would do with each package (BUILD column)
 sbp list
-
-# With an apt repository to import from: build the frequent group and
-# import lttng-modules-modalix instead of building it
-DAILY_MIRROR=https://<apt-repository> sbp package
 
 # Rebuild every package whose sources fell behind their branch, plus
 # everything depending on them
@@ -134,18 +130,19 @@ building anything, followed by a summary line:
 
 ```
 $ sbp list
-NAME                   GROUP       BUILD   STATUS  VERSION  BRANCH
-linux-modalix          frequent    local   -       -        master
-smifb-modalix          frequent    local   -       -        v4.6.0
-lttng-modules-modalix  opensource  remote  -       2.14-1   stable-2.14
+NAME                   GROUP     BUILD  STATUS  VERSION  BRANCH
+linux-modalix          frequent  local  -       -        master
+smifb-modalix          frequent  local  -       -        v4.6.0
+lttng-modules-modalix  frequent  local  -       2.14-1   stable-2.14
 
-3 packages: 2 local, 1 remote
+3 packages: 3 local, 0 remote
 ```
 
 - `BUILD` previews what the default `sbp package` (`-g frequent`) would do: `local` (a `frequent`
   package, or any package already fully built in the workspace, which a build keeps rather than
   re-importing) or `remote` (a `rare`/`opensource` package that run imports from `DAILY_MIRROR`;
-  `sbp package -g all` builds it like the others).
+  `sbp package -g all` builds it like the others). This manifest has only `frequent` packages,
+  so every row here is `local`.
 - `STATUS` is the last build task completed for the package in the local workspace (`fetch`,
   `patch`, `deps`, `configure`, `build`, `install`, `package`); `present` when the package is
   in the local repository without a local build (imported from the mirror, or built then
@@ -161,10 +158,12 @@ imports the selected groups' `.deb`s from `DAILY_MIRROR`, which it needs, into t
 reprepro repository without building anything. Packages already present in the local
 repository are kept as they are (a locally built version wins over the mirror's). `sbp package`
 runs the same import automatically for unselected rare/opensource groups; the explicit command
-is for repo-only workflows, e.g. preparing an image build that needs no package build.
+is for repo-only workflows, e.g. preparing an image build that needs no package build. This
+repository's manifest has neither default group, so here `sbp import` needs `-g all`; without
+it, it reports that nothing matches.
 
 - `-p, --packages` narrows the import to packages whose name contains one of the given
-  substrings (e.g. `-p lttng`), like `sbp package -p`.
+  substrings (e.g. `-g all -p lttng`), like `sbp package -p`.
 - `-f, --force` re-imports the selected packages even when already present, replacing the
   local copy with the mirror's version — use after the mirror was rebuilt. An identical
   version is a no-op; a package absent from the mirror keeps its local copy.
@@ -184,7 +183,7 @@ Read by the build and package tasks:
 | `REPO_PULL` | Comma-separated apt repositories that dependencies are installed from; sbp writes them into `simaai.list` (see below). | `${REPO}/deb/${BUILD_TYPE}` |
 | `REPO` | Base URL of that default apt repository. When set, dependencies that are not built yet are not added to the run. | _(unset: `http://localhost`)_ |
 | `KEY_PATH` | Key that apt checks the repositories other than localhost against (`signed-by`). | `/etc/apt/trusted.gpg.d/simaai.gpg` when present, else `/usr/share/keyrings/custom-repo.gpg` |
-| `DAILY_MIRROR` | apt repository that packages are imported from: by `sbp import`, by `--fetch-deps`, and for the `rare`/`opensource` groups that a run with `frequent` does not build. | _(none: required for those)_ |
+| `DAILY_MIRROR` | apt repository that packages are imported from: by `sbp import`, by `--fetch-deps`, and for the `rare`/`opensource` groups that a run with `frequent` does not build (this repository's manifest has none). | _(none: required for those)_ |
 | `SBP_MIRROR_INSECURE` | `1` (or `true`, `yes`) accepts an https `DAILY_MIRROR` whose certificate is not in the system CA bundle. | _(unset: verified)_ |
 | `GIT_CACHE_BYPASS` | `1` (or `true`, `yes`) clones each source directly, without sbp's local git cache. | _(unset)_ |
 | `SBP_CCACHE`, `CCACHE_DIR`, `CCACHE_MAXSIZE` | ccache on or off, its folder and its size (see `--ccache`). | on, the workspace's `ccache/`, `10G` |
@@ -251,5 +250,6 @@ which also installs a top-level `sbp` package: never run `pip install -U sbp` ov
 
 Downloads: the `.deb`s that sbp imports from `DAILY_MIRROR` are not checked against a signed
 index (only TLS protects an https mirror), and the `.deb`s it fetches into a package's sysroot
-are not compared with apt's hashes. Import only from a mirror you trust, or build with
-`-g all`, which imports nothing.
+are not compared with apt's hashes. Import only from a mirror you trust. With this
+repository's manifest only `sbp import` and `--fetch-deps` import anything: `sbp package`
+without `--fetch-deps` builds every package it selects.

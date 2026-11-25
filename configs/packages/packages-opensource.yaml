@@ -1,4 +1,0 @@
----
-# Third-party open-source packages with pinned upstream sources that SiMa.ai
-# does not modify. Part of the "opensource" group of packages.yaml.
-- ${package:lttng-modules/lttng-modules.yaml,{platform:modalix}}

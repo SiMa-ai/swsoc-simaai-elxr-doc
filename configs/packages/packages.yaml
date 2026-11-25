@@ -13,13 +13,11 @@ stages:
     module: simaai.pacman
     options:
       codename: ${include:simaai-palette/codename}
-      # Package lists split by how often they change (paths are relative to
-      # this manifest):
-      #   frequent   - SiMa.ai packages rebuilt on every run
-      #   opensource - pinned third-party packages SiMa.ai does not modify
-      # "sbp package -g all" builds both groups and imports nothing; with
-      # -g frequent alone (the default), the opensource group is not built but
-      # imported from DAILY_MIRROR into the local repository.
+      # One package list (its path is relative to this manifest): the frequent
+      # group, which sbp package builds by default. There is no rare or
+      # opensource group, which a run that selects frequent without them would
+      # import from DAILY_MIRROR instead of building: sbp package builds the
+      # packages it selects, with or without -g all, and imports nothing
+      # (--fetch-deps aside).
       groups:
         frequent: packages-frequent.yaml
-        opensource: packages-opensource.yaml
