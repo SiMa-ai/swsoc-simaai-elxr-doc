@@ -1,3 +1,10 @@
+smifb-modalix (4.6.0+sima1) unstable; urgency=medium
+
+  * Do not probe a DDC bus whose clock line is stuck low: the connector
+    poll drops from 128 ms to under 1 ms on the Modalix DevKit.
+
+ -- SiMa.ai Build Team <build@sima.ai>  Tue, 24 Nov 2026 05:43:40 +0000
+
 smifb-modalix (4.6.0) unstable; urgency=medium
 
   * Initial Debian packaging for SiMa.ai modalix builds.

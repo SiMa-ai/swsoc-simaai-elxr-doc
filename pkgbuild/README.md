@@ -16,7 +16,7 @@ out-of-tree kernel modules that SiMa.ai's palette images carry:
 
 | Package | Group | Source |
 |---------|-------|--------|
-| `linux-modalix` (`linux-image-6.18.3-modalix`, `linux-headers-6.18.3-modalix`, `linux-libc-dev`) | `frequent` | [SiMa-ai/simaai-linux](https://github.com/SiMa-ai/simaai-linux) at the tip of `master`, no commit pinned: today the 2.1.3 release, without the FIT step (see `configs/packages/kernel/linux.yaml`) |
+| `linux-modalix` (`linux-image-6.18.3-modalix`, `linux-headers-6.18.3-modalix`, `linux-libc-dev`) | `frequent` | [SiMa-ai/simaai-linux](https://github.com/SiMa-ai/simaai-linux) at the tip of `master`, no commit pinned: today the 3.0 release, with the FIT step (see `configs/packages/kernel/linux.yaml`) |
 | `smifb-modalix` | `frequent` | [teddywlq/smifb4.0](https://github.com/teddywlq/smifb4.0) v4.6.0 |
 | `lttng-modules-modalix` | `frequent` | [lttng-modules](https://git.lttng.org/lttng-modules.git) v2.14.7 |
 
@@ -33,9 +33,9 @@ and package configs of the commit of this repository that the SDK pins; `PIB_PKG
 a checkout of this repository to use instead (needed while the pinned commit carries none).
 `pib package` builds the module packages from pinned sources and the kernel from the tip of the
 branch in its `sbp/sources.json` (`master` of SiMa.ai's simaai-linux) or the kernel you name,
-signs the kernel's FIT with the workspace's key (`pib keys fit`) when the source makes one
-(today's `master` makes none, so `pib build` refuses its image), and puts the packages in the
-workspace's `custom-debs/` for `pib sign-debs` and `pib build`.
+signs the kernel's FIT with the workspace's key (`pib keys fit`) when the source makes one, as
+today's `master` (SiMa.ai's 3.0) does, and puts the packages in the workspace's `custom-debs/`
+for `pib sign-debs` and `pib build`.
 
 ## Usage
 
@@ -191,7 +191,7 @@ Read by the build and package tasks:
 | `USER` | SSH user for a remote `REPO_PUSH`. | `anonymous` |
 
 The kernel config also reads `FIT_SIGN_KEYDIR` and `FIT_SIGN_KEYNAME`, which sign its FIT image
-when the kernel source makes one (SiMa.ai's 3.0 kernel does; `master` on GitHub does not yet):
+when the kernel source makes one (SiMa.ai's 3.0 kernel, today's `master` on GitHub, does):
 set both or neither (see `configs/packages/kernel/linux.yaml`).
 
 ## Running sbp from this repository
@@ -230,9 +230,9 @@ host or container, you need:
   `wget`, `graphviz`, and `ccache` unless you pass `--no-ccache`.
 - **The kernel source:** `configs/packages/kernel/linux.yaml` builds the tip of `master` of
   github.com/SiMa-ai/simaai-linux, SiMa.ai's public repository of squashed releases. Today that
-  is the 2.1.3 release, whose kernel package carries no FIT: `FIT_SIGN_KEYDIR` and
-  `FIT_SIGN_KEYNAME` then sign nothing, and the Palette SDK's `pib build` refuses the image
-  ("the image lacks /boot/fitImage") until SiMa.ai publishes the 3.0 kernel there. sbp takes
+  is the 3.0 release, whose kernel package carries a FIT (`/boot/fitImage`), signed when
+  `FIT_SIGN_KEYDIR` and `FIT_SIGN_KEYNAME` are set. From a source without SiMa.ai's FIT step,
+  the Palette SDK's `pib build` refuses the image ("the image lacks /boot/fitImage"). sbp takes
   the tip when it first fetches the source and keeps that checkout until `-t clean+` or
   `-t rebuildupdated`. For another kernel, change its `url` and `branch` (or add a
   `commit-id`), or use the Palette SDK's `pib package`, which takes `--kernel-url`,

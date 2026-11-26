@@ -9,6 +9,7 @@ options:
   commit-id: 3a2a5616157a22895a55a1c4cf0474a431e6fa58
   patches:
     - smifb/0001-fix-build-error-with-6.18.patch
+    - smifb/0002-do-not-probe-a-DDC-bus-whose-clock-line-is-stuck-low.patch
   bdeps:
     - linux-headers-6.18.3-${platform}:arm64
   # debian/rules builds an out-of-tree module, so it needs the flavor and
