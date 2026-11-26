@@ -3,3 +3,9 @@ __pycache__/
 # A workspace and private keys kept in the checkout, as the customer guide does
 /workspace/
 /secure/
+# pip install ./pkgbuild (into /.venv/), and sbp runs from the checkout root
+/.venv/
+/pkgbuild/build/
+/pkgbuild/dist/
+/pkgbuild/*.egg-info/
+sbp.log

@@ -30,3 +30,53 @@ Changed from upstream:
   device-mapper segment; the postfailure message no longer has the comma inside the
   quoted slot UUID.
 - Comments are reworded for PIB throughout configs/images.
+
+Vendored from swsoc-elxr (SiMa.ai's eLxr build repository, which is not public), develop
+b756122, for pib package (the Palette SDK's Palette Image Builder command that builds the
+kernel and its module packages, github.com/sima-neat/sdk):
+  pkgbuild/ (sbp, SiMa.ai Build Package; Apache-2.0) and configs/packages/: packages.yaml,
+  packages-frequent.yaml, kernel/, smifb/, lttng-modules/ and
+  simaai-palette/{version,codename} (unchanged; they match RELEASE and CODENAME).
+sbp contains code from Wind River (Apache-2.0; Copyright (c) 2024-2025 Wind River Systems,
+Inc.): from pasha in utils.py, log.py and modules/base.py, and from rucksack
+(https://gitlab.com/elxr/tools/rucksack) in cli.py, build.py and log.py's setup_log.
+Changed from swsoc-elxr:
+- sbp:
+  - DAILY_MIRROR has no default: sbp import, --fetch-deps and a run that builds frequent
+    without a rare or opensource group of its manifest (this one has none) ask for it, and
+    --fetch-deps stops before the build without it.
+  - Its own https downloads from DAILY_MIRROR verify the certificate (SBP_MIRROR_INSECURE=1
+    accepts one the system CA bundle lacks), and an unreachable mirror's error names the
+    cause.
+  - No licence-server default in the shell module; DEBEMAIL is the caller's when set, else
+    <user>@localhost; remote publishing (REPO_PUSH) keeps ssh/scp host-key checks.
+  - A package built from a deb_info block gets its Codename in the control file, a Homepage
+    line without a stray colon, and Installed-Size in KiB, not bytes.
+  - Comments no longer name licensed packages or internal issues, and say which code is
+    pasha's and rucksack's. The README describes this repository's packages and how to run
+    sbp outside pib package; the CLI help describes REPO_PUSH, REPO and DAILY_MIRROR. Its
+    examples and -p help use this repository's packages, and the -p help says that only
+    packages of the selected groups match.
+  - pyproject.toml requires Python 3.10 and lists PyYAML; debian/control build-depends on
+    pybuild-plugin-pyproject and depends on python3-yaml; LICENSE (Apache-2.0),
+    debian/copyright and the Wind River copyright lines are added.
+- configs/packages:
+  - Only the kernel, smifb and lttng-modules, all in the frequent group: there is no rare
+    or opensource group (swsoc-elxr has lttng-modules in opensource), so sbp package builds
+    all three without DAILY_MIRROR. packages.yaml's description and the comments of
+    packages.yaml and packages-frequent.yaml describe this set, and packages-frequent.yaml
+    carries U-Boot as a commented-out entry until its config is published here.
+  - The kernel builds from https://github.com/SiMa-ai/simaai-linux.git at the tip of
+    master, with no commit pinned; that repository's history is squashed releases, and its
+    master is today the 3.0 release, with the FIT step (see kernel/linux.yaml). pib package
+    builds the tip of the branch in its sbp/sources.json, or the kernel source its user
+    names. The FIT key comes from the environment (FIT_SIGN_KEYDIR and FIT_SIGN_KEYNAME,
+    both or neither; there is no default key name), and the FIT is unsigned without one.
+  - lttng-modules is pinned to v2.14.7, and its package ships a copyright file
+    (lttng-modules/copyright) and names SiMa.ai as its maintainer and lttng.org as its
+    homepage.
+  - smifb's debian/copyright records upstream's notices file by file: GPL-2.0 from its
+    LICENSE for files without a notice, GPL-2.0+ for the 17 files that say so (2023
+    SiliconMotion Inc., and for smi_mode.c also SiMa.ai, whose two patches change it), and
+    the Silicon Motion notices of the ddk770/ files; its changelog names this directory as
+    where its debian/ comes from.
